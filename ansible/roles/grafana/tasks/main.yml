@@ -1,0 +1,19 @@
+---
+- name: Deploy Grafana container
+  community.docker.docker_container:
+    name: project2-grafana
+    image: grafana/grafana:11.6.0
+    state: started
+    pull: true
+    restart_policy: unless-stopped
+    network_mode: host
+    env:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: "ChangeMe-Project2!"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: "smtp.gmail.com:587"
+      GF_SMTP_USER: "{{ lookup('env', 'GRAFANA_SMTP_USER') }}"
+      GF_SMTP_PASSWORD: "{{ lookup('env', 'GRAFANA_SMTP_PASSWORD') }}"
+      GF_SMTP_FROM_ADDRESS: "{{ lookup('env', 'GRAFANA_SMTP_USER') }}"
+      GF_SMTP_FROM_NAME: "Project 2 Grafana"
+      GF_SMTP_STARTTLS_POLICY: "Mandatory"
