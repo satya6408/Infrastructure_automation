@@ -1,0 +1,45 @@
+---
+- name: Configure all infrastructure servers
+  hosts: all
+  become: yes
+
+  roles:
+    - docker
+
+- name: Deploy Flask application
+  hosts: app_servers
+  become: yes
+
+  roles:
+    - application
+
+- name: Deploy Nginx load balancer
+  hosts: control_servers
+  become: yes
+
+  roles:
+    - nginx
+
+- name: Deploy Node Exporter
+  hosts: app_servers
+  become: yes
+
+  roles:
+    - node_exporter
+- name: Deploy Prometheus monitoring
+  hosts: control_servers
+  become: yes
+
+  roles:
+    - prometheus
+- name: Deploy cAdvisor on application servers
+  hosts: app_servers
+  become: yes
+
+  roles:
+    - cadvisor
+- name: Deploy Grafana
+  hosts: control_servers
+  become: yes
+  roles:
+    - grafana
