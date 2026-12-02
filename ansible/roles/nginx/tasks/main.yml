@@ -1,0 +1,31 @@
+---
+- name: Install Python Docker SDK
+  apt:
+    name: python3-docker
+    state: present
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Create Nginx configuration directory
+  file:
+    path: /opt/project2-nginx
+    state: directory
+    mode: '0755'
+
+- name: Copy Nginx configuration
+  copy:
+    src: "{{ playbook_dir }}/../../nginx/nginx.conf"
+    dest: /opt/project2-nginx/nginx.conf
+    mode: '0644'
+
+- name: Deploy Nginx load balancer container
+  community.docker.docker_container:
+    name: project2-nginx
+    image: nginx:stable-alpine
+    state: started
+    pull: true
+    restart_policy: unless-stopped
+    published_ports:
+      - "80:80"
+    volumes:
+      - /opt/project2-nginx/nginx.conf:/etc/nginx/nginx.conf:ro
