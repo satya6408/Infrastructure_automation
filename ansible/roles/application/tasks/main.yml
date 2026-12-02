@@ -1,0 +1,36 @@
+---
+- name: Install Python Docker SDK
+  apt:
+    name: python3-docker
+    state: present
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Create application directory
+  file:
+    path: /opt/project2-app
+    state: directory
+    mode: '0755'
+
+- name: Copy application files
+  copy:
+    src: "{{ playbook_dir }}/../../app/"
+    dest: /opt/project2-app/
+    mode: '0644'
+
+- name: Build application Docker image
+  community.docker.docker_image:
+    name: project2-app
+    tag: v1
+    source: build
+    build:
+      path: /opt/project2-app
+
+- name: Run application container
+  community.docker.docker_container:
+    name: project2-app
+    image: project2-app:v1
+    state: started
+    restart_policy: unless-stopped
+    published_ports:
+      - "8000:8000"
