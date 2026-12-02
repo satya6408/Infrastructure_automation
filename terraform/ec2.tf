@@ -6,7 +6,7 @@ data "aws_ssm_parameter" "ubuntu_ami" {
 # Control Server
 resource "aws_instance" "control" {
   ami                         = data.aws_ssm_parameter.ubuntu_ami.value
-  instance_type = "t3.small"
+  instance_type               = "t3.small"
   subnet_id                   = aws_subnet.public_a.id
   vpc_security_group_ids      = [aws_security_group.control.id]
   key_name                    = "terra-server-keypair"
