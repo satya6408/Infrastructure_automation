@@ -1,0 +1,26 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+.terraform.lock.hcl.backup
+
+# Ansible
+*.retry
+vault-password.txt
+
+# SSH keys
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
