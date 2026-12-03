@@ -42,3 +42,15 @@ A test notification was sent successfully and received.
                             |
                       Gmail SMTP
                    (Alert notifications)
+
+## Screenshots
+
+### Prometheus Targets
+![Prometheus Targets](docs/screenshots/prometheus-targets.png)
+
+### Grafana Dashboard
+![Grafana Dashboard 1](docs/screenshots/grafana-1.png)
+
+![Grafana Dashboard 2](docs/screenshots/grafana-2.png)
+
+![Grafana Dashboard 3](docs/screenshots/grafana-3.png)
