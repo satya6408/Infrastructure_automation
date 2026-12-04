@@ -5,25 +5,41 @@
     state: directory
     mode: '0755'
 
-- name: Copy Prometheus configuration
-  copy:
-    src: "{{ playbook_dir }}/../../monitoring/prometheus/prometheus.yml"
+- name: Render Prometheus configuration from inventory
+  template:
+    src: prometheus.yml.j2
     dest: /opt/project2-prometheus/prometheus.yml
     mode: '0644'
+  notify: Reload prometheus
+
+- name: Copy Prometheus alert rules
+  copy:
+    src: "{{ playbook_dir }}/../../monitoring/prometheus/alert_rules.yml"
+    dest: /opt/project2-prometheus/alert_rules.yml
+    mode: '0644'
+  notify: Reload prometheus
 
 - name: Deploy Prometheus container
   community.docker.docker_container:
     name: project2-prometheus
-    image: prom/prometheus:v3.5.0
+    image: "prom/prometheus:{{ prometheus_image_version }}"
     state: started
     pull: true
     restart_policy: unless-stopped
+    memory: "384m"
     published_ports:
       - "9090:9090"
     volumes:
       - /opt/project2-prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - /opt/project2-prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
       - prometheus_data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time={{ prometheus_retention_time }}'
+      - '--storage.tsdb.retention.size={{ prometheus_retention_size }}'
       - '--web.enable-lifecycle'
+    log_driver: json-file
+    log_options:
+      max-size: "{{ docker_log_max_size }}"
+      max-file: "{{ docker_log_max_file }}"

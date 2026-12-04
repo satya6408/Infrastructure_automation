@@ -7,7 +7,7 @@ resource "aws_route_table" "public" {
   }
 
   tags = {
-    Name = "project-2-public-route-table"
+    Name = "${local.name_prefix}-public-route-table"
   }
 }
 

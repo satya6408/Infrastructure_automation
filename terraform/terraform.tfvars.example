@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and set your current public IP CIDR
+admin_cidr = "203.0.113.10/32"
+
+# Optional overrides (defaults are chosen automatically per workspace: dev / staging / prod)
+# instance_architecture = "arm64" # "arm64" (t4g, ~20% cheaper) or "amd64" (t3)
+# key_name              = null    # Set EC2 key pair name if using SSH instead of SSM
+# use_spot_instances    = null    # Override Spot (true/false); dev/staging=true, prod=false
+# app_instance_count    = null    # Override app count; dev=1, staging/prod=2
+# enable_alertmanager   = false

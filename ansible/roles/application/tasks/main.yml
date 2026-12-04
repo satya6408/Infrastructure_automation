@@ -1,11 +1,4 @@
 ---
-- name: Install Python Docker SDK
-  apt:
-    name: python3-docker
-    state: present
-    update_cache: yes
-    cache_valid_time: 3600
-
 - name: Create application directory
   file:
     path: /opt/project2-app
@@ -20,17 +13,24 @@
 
 - name: Build application Docker image
   community.docker.docker_image:
-    name: project2-app
-    tag: v1
+    name: "{{ app_image_name }}"
+    tag: "{{ app_image_tag }}"
     source: build
+    force_source: yes
     build:
       path: /opt/project2-app
 
 - name: Run application container
   community.docker.docker_container:
     name: project2-app
-    image: project2-app:v1
+    image: "{{ app_image_name }}:{{ app_image_tag }}"
     state: started
+    recreate: yes
     restart_policy: unless-stopped
+    memory: "{{ app_memory_limit }}"
     published_ports:
       - "8000:8000"
+    log_driver: json-file
+    log_options:
+      max-size: "{{ docker_log_max_size }}"
+      max-file: "{{ docker_log_max_file }}"

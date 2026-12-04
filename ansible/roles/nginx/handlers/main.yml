@@ -1,0 +1,6 @@
+---
+- name: Restart nginx
+  community.docker.docker_container:
+    name: project2-nginx
+    state: started
+    restart: yes

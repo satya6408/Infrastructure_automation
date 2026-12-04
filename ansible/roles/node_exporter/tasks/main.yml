@@ -2,10 +2,11 @@
 - name: Deploy Node Exporter container
   community.docker.docker_container:
     name: node-exporter
-    image: prom/node-exporter:v1.9.1
+    image: "prom/node-exporter:{{ node_exporter_image_version }}"
     state: started
     pull: true
     restart_policy: unless-stopped
+    memory: "128m"
     network_mode: host
     pid_mode: host
     volumes:
@@ -17,3 +18,7 @@
       - '--path.sysfs=/host/sys'
       - '--path.rootfs=/rootfs'
       - '--web.listen-address=:9100'
+    log_driver: json-file
+    log_options:
+      max-size: "{{ docker_log_max_size }}"
+      max-file: "{{ docker_log_max_file }}"

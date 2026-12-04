@@ -9,10 +9,11 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "project-2-infra-state-465861110952"
-    key          = "project-2/dev/terraform.tfstate"
-    region       = "ap-southeast-1"
-    encrypt      = true
-    use_lockfile = true
+    bucket               = "project-2-infra-state-465861110952"
+    key                  = "project-2/terraform.tfstate"
+    workspace_key_prefix = "workspaces"
+    region               = "ap-southeast-1"
+    encrypt              = true
+    use_lockfile         = true
   }
 }

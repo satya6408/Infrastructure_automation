@@ -2,10 +2,11 @@
 - name: Deploy cAdvisor container
   community.docker.docker_container:
     name: cadvisor
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    image: "gcr.io/cadvisor/cadvisor:{{ cadvisor_image_version }}"
     state: started
     pull: true
     restart_policy: unless-stopped
+    memory: "256m"
     published_ports:
       - "8080:8080"
     privileged: true
@@ -17,3 +18,10 @@
       - "/sys:/sys:ro"
       - "/var/lib/docker:/var/lib/docker:ro"
       - "/dev/disk:/dev/disk:ro"
+    command:
+      - '--housekeeping_interval=15s'
+      - '--docker_only=true'
+    log_driver: json-file
+    log_options:
+      max-size: "{{ docker_log_max_size }}"
+      max-file: "{{ docker_log_max_file }}"

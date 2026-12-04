@@ -99,6 +99,40 @@ Grafana is configured to send alert notifications through Gmail SMTP. A test not
 
 ![Grafana Dashboard 3](docs/screenshots/grafana-3.png)
 
+## Multi-Workspace & Cost-Optimization Architecture
+
+Terraform supports isolated `dev`, `staging`, and `prod` environments using S3 remote state (`use_lockfile = true`, AES-256 encryption, `workspace_key_prefix = "workspaces"`) with automatic environment sizing in [terraform/main.tf](terraform/main.tf):
+
+| Workspace | VPC CIDR | Control Node | App Nodes | Disks (`gp3`) | Purchasing |
+|---|---|---|---|---|---|
+| `dev` | `10.0.0.0/16` | 1× `t4g.micro` | 1× `t4g.nano` | 10 GB / 8 GB | Spot |
+| `staging` | `10.1.0.0/16` | 1× `t4g.micro` | 2× `t4g.micro` | 12 GB / 10 GB | Spot |
+| `prod` | `10.2.0.0/16` | 1× `t4g.small` | 2× `t4g.micro` | 20 GB / 12 GB | On-Demand |
+
+* **Compute & Storage Efficiency:** Defaults to AWS Graviton (`arm64`), `standard` CPU credits in non-prod, S3 noncurrent version expiration (`30 days`), Prometheus TSDB retention (`15d` / `2GB`), Docker log rotation (`10m` × `3`), and a multi-stage `python:3.12-alpine` non-root Flask container.
+* **Dynamic Ansible Configs:** Nginx upstreams and Prometheus scrape targets are rendered from Ansible inventory (`groups['app_servers']`), and Grafana datasources + Prometheus alert rules are provisioned as code.
+
+## Quick Deployment Guide
+
+```bash
+# 1. Bootstrap remote S3 state bucket (one-time)
+terraform -chdir=terraform/bootstrap init
+terraform -chdir=terraform/bootstrap apply
+
+# 2. Configure variables and select workspace (dev / staging / prod)
+cp terraform/terraform.tfvars.example terraform/terraform.tfvars
+terraform -chdir=terraform init -migrate-state
+terraform -chdir=terraform workspace new dev   # or: select dev
+terraform -chdir=terraform apply
+
+# 3. Generate dynamic Ansible inventory and deploy stack
+terraform -chdir=terraform output -raw ansible_inventory > ansible/inventory/hosts.ini
+export GRAFANA_ADMIN_PASSWORD="StrongPasswordHere"
+export GRAFANA_SMTP_USER="your-email@gmail.com"
+export GRAFANA_SMTP_PASSWORD="your-gmail-app-password"
+ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook ansible/playbooks/setup-servers.yml
+```
+
 ## Accessing the Monitoring Services
 
 Replace `<control-node-public-ip>` with the public IP address of your control node.
@@ -138,10 +172,9 @@ project-2-infrastructure-monitoring/
 
 ## Future Improvements
 
-- Add a documented end-to-end deployment guide.
 - Add a visual diagram of the Terraform-provisioned AWS infrastructure.
+- Add a GitHub Actions CI/CD workflow for `terraform fmt`/`validate`, Trivy image scanning, and automated rollouts.
 - Add a repeatable test for service recovery and alert delivery.
-- Improve monitoring access security and document the network rules.
 
 ---
 

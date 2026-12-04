@@ -1,0 +1,20 @@
+---
+# Pinned container image versions for reproducible deployments
+nginx_image_version: "stable-alpine"
+prometheus_image_version: "v3.5.0"
+node_exporter_image_version: "v1.9.1"
+cadvisor_image_version: "v0.49.1"
+grafana_image_version: "11.6.0"
+
+# Application container tuning
+app_image_name: "project2-app"
+app_image_tag: "v2"
+app_memory_limit: "256m"
+
+# Prometheus storage retention (prevents filling small gp3 EBS volumes)
+prometheus_retention_time: "15d"
+prometheus_retention_size: "2GB"
+
+# Docker daemon & container log rotation limits
+docker_log_max_size: "10m"
+docker_log_max_file: "3"
